@@ -29,7 +29,8 @@ FlowerPot.addRecord({
         "j_trousers",
         "j_bootstraps",
         "j_abstract",
-        "j_erosion"
+        "j_erosion",
+        "j_swashbuckler"
     },
     default = 0,
     add_tooltips = function(self, info_queue, card_progress, card)
@@ -54,6 +55,8 @@ FlowerPot.addRecord({
         "j_glass",
         "j_caino",
         "j_yorick",
+        "j_stencil",
+        "j_hit_the_road",
     },
     default = 1,
     add_tooltips = function(self, info_queue, card_progress, card)
@@ -107,27 +110,63 @@ FlowerPot.addRecord({
 -- Edits to above records for specific jokers
 -- chips
 FlowerPot.rev_lookup_records["j_bull"].check_record = function(self, card)
-    return card.ability.extra*math.max(0,(to_number(G.GAME and G.GAME.dollars) + (G.GAME and G.GAME.dollar_buffer or 0)))
+    if next(FlowerPot.find_card('j_bull', true)) then 
+        return card.ability.extra*math.max(0,(to_number(G.GAME and G.GAME.dollars) + (G.GAME and G.GAME.dollar_buffer or 0)))
+    end
+    return 0
 end
 FlowerPot.rev_lookup_records["j_stone"].check_record = function(self, card)
-    return card.ability.extra*(card.ability.stone_tally or 0)
+    if next(FlowerPot.find_card('j_stone', true)) then 
+        return card.ability.extra*(card.ability.stone_tally or 0)
+    end
+    return 0
 end
 
 -- mult
 FlowerPot.rev_lookup_records["j_fortune_teller"].check_record = function(self, card)
-    return (G.GAME and G.GAME.consumeable_usage_total or {}).tarot
+    if next(FlowerPot.find_card('j_fortune_teller', true)) then 
+        return (G.GAME and G.GAME.consumeable_usage_total or {}).tarot
+    end
+    return 0
 end
 FlowerPot.rev_lookup_records["j_bootstraps"].check_record = function(self, card)
-    return card.ability.extra.mult*math.floor((to_number(G.GAME.dollars) + (G.GAME.dollar_buffer or 0))/card.ability.extra.dollars)
+    if next(FlowerPot.find_card('j_bootstraps', true)) then 
+        return card.ability.extra.mult*math.floor((to_number(G.GAME.dollars) + (G.GAME.dollar_buffer or 0))/card.ability.extra.dollars)
+    end
+    return 0
 end
 FlowerPot.rev_lookup_records["j_abstract"].check_record = function(self, card)
-    return (G.jokers and #G.jokers.cards or 0)*card.ability.extra
+    if next(FlowerPot.find_card('j_abstract', true)) then 
+        return (G.jokers and #G.jokers.cards or 0)*card.ability.extra
+    end
+    return 0
 end
 FlowerPot.rev_lookup_records["j_erosion"].check_record = function(self, card)
-    return math.max(0,card.ability.extra*(G.playing_cards and (G.GAME.starting_deck_size - #G.playing_cards) or 0))
+    if next(FlowerPot.find_card('j_erosion', true)) then 
+        return math.max(0,card.ability.extra*(G.playing_cards and (G.GAME.starting_deck_size - #G.playing_cards) or 0))
+    end
+    return 0
+end
+FlowerPot.rev_lookup_records["j_swashbuckler"].check_record = function(self, card)
+    if next(FlowerPot.find_card('j_swashbuckler', true)) then 
+        return card.ability.mult
+    end
+    return 0
 end
 
 -- xmult
+FlowerPot.rev_lookup_records["j_stencil"].check_record = function(self, card)
+    if next(FlowerPot.find_card('j_stencil', true)) then 
+        return card.ability.x_mult
+    end
+    return 0
+end
+FlowerPot.rev_lookup_records["j_throwback"].check_record = function(self, card)
+    if next(FlowerPot.find_card('j_throwback', true)) then 
+        return card.ability.x_mult
+    end
+    return 0
+end
 FlowerPot.rev_lookup_records["j_steel_joker"].check_record = function(self, card)
     return 1 + card.ability.extra*(card.ability.steel_tally or 0)
 end
@@ -143,7 +182,10 @@ FlowerPot.rev_lookup_records["j_rocket"].check_record = function(self, card)
 end
 FlowerPot.rev_lookup_records["j_cloud_9"].default = 4
 FlowerPot.rev_lookup_records["j_cloud_9"].check_record = function(self, card)
-    return card.ability.extra*(card.ability.nine_tally or 0)
+    if next(FlowerPot.find_card('j_cloud_9', true)) then 
+        return card.ability.extra*(card.ability.nine_tally or 0)
+    end
+    return 0
 end
 
 function FlowerPot.update_record(card_key, record_key, value)
@@ -179,3 +221,69 @@ function Card:calculate_joker(context)
     end
     return ret, callback
 end
+
+
+FlowerPot.add_career_record("c_wins", G.C.BLUE)
+FlowerPot.add_career_record("c_losses", G.C.RED)
+FlowerPot.add_career_record("c_win_rate", G.C.IMPORTANT, function() 
+    return (G.PROFILES[G.SETTINGS.profile].career_stats["c_wins"] / (G.PROFILES[G.SETTINGS.profile].career_stats["c_wins"] + G.PROFILES[G.SETTINGS.profile].career_stats["c_losses"])) or 0, "number" 
+end)
+FlowerPot.add_career_record("c_rounds")
+FlowerPot.add_career_record("c_hands_played")
+FlowerPot.add_career_record("c_cards_played")
+FlowerPot.add_career_record("c_face_cards_played")
+FlowerPot.add_career_record("c_cards_discarded")
+
+FlowerPot.add_career_record("c_dollars_earned", nil, "money")
+FlowerPot.add_career_record("c_lucky_money_total", nil, "money")
+FlowerPot.add_career_record("c_vouchers_bought")
+FlowerPot.add_career_record("c_shop_dollars_spent", nil, "money")
+FlowerPot.add_career_record("c_shop_rerolls", G.C.GREEN)
+FlowerPot.add_career_record("c_cards_sold", G.C.JOKER_GREY)
+FlowerPot.add_career_record("c_jokers_sold", G.C.JOKER_GREY)
+FlowerPot.add_career_record("c_playing_cards_bought", G.C.ORANGE)
+--pg1
+FlowerPot.add_career_record("c_tarot_cards_used", G.C.SECONDARY_SET.Tarot)
+FlowerPot.add_career_record("c_tarots_bought", G.C.SECONDARY_SET.Tarot)
+FlowerPot.add_career_record("c_tarot_reading_used", G.C.SECONDARY_SET.Tarot)
+FlowerPot.add_career_record("c_tarot_reading_bought", G.C.SECONDARY_SET.Tarot)
+FlowerPot.add_career_record("c_planet_cards_used", G.C.SECONDARY_SET.Planet)
+FlowerPot.add_career_record("c_planets_bought", G.C.SECONDARY_SET.Planet)
+FlowerPot.add_career_record("c_planetarium_used", G.C.SECONDARY_SET.Planet)
+FlowerPot.add_career_record("c_planetarium_bought", G.C.SECONDARY_SET.Planet)
+
+FlowerPot.add_career_record("c_spectral_cards_used", G.C.SECONDARY_SET.Spectral)
+FlowerPot.add_career_record("c_spectral_bought", G.C.SECONDARY_SET.Spectral)
+FlowerPot.add_career_record("c_ethereal_used", G.C.SECONDARY_SET.Spectral)
+FlowerPot.add_career_record("c_ethereal_bought", G.C.SECONDARY_SET.Spectral)
+FlowerPot.add_career_record("c_standard_used", G.C.ORANGE)
+FlowerPot.add_career_record("c_standard_bought", G.C.ORANGE)
+FlowerPot.add_career_record("c_buffoon_used", G.C.SECONDARY_SET.Voucher)
+FlowerPot.add_career_record("c_buffoon_bought", G.C.SECONDARY_SET.Voucher)
+--pg2
+
+
+--FlowerPot.add_career_record("c_boosters_bought")
+--FlowerPot.add_career_record("c_boosters_used", G.C.SECONDARY_SET.Voucher)
+
+-- wheel of fortune stat requires SMODS for clean implementation
+if (SMODS and SMODS.can_load) then
+    FlowerPot.add_career_record("c_wheel_bless_count", G.C.IMPORTANT)
+    FlowerPot.add_career_record("c_wheel_nope_count", G.C.IMPORTANT)
+end
+FlowerPot.add_career_record("c_single_hand_round_streak")
+FlowerPot.add_career_record("c_round_interest_cap_streak")
+FlowerPot.add_career_record("c_tags_used")
+FlowerPot.add_career_record("c_largest_deck", G.C.IMPORTANT, function() 
+    return G.PROFILES[G.SETTINGS.profile].high_scores["largest_deck"].amt, "number" 
+end)
+FlowerPot.add_career_record("c_smallest_deck", G.C.IMPORTANT, function() 
+    return G.PROFILES[G.SETTINGS.profile].high_scores["smallest_deck"].amt, "number" 
+end)
+FlowerPot.add_career_record("c_largest_debt", G.C.RED, function() 
+    return G.PROFILES[G.SETTINGS.profile].high_scores["largest_debt"].amt, "money" 
+end)
+
+--pg3
+--FlowerPot.add_career_record("c_string_test", nil, "string") 
+--FlowerPot.add_career_record("c_blank_row", nil, "blank")

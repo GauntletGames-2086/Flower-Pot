@@ -1,10 +1,13 @@
 {
-    "name": "Flower Pot",
-    "id": "FlowerPot",
-    "version": "0.8.1",
-    "description": "Utility + QoL mod, aimed at improved stat display and collection.",
-    "prefix": "flowpot",
-    "author": ["ItsFlowwey"],
-    "main_file": "Flower Pot.lua",
-    "website_url": "https://github.com/GauntletGames-2086/Flower-Pot"
+  "name": "Flower Pot",
+  "id": "FlowerPot",
+  "version": "0.8.1",
+  "description": "Utility + QoL mod, aimed at improved stat display and collection.",
+  "prefix": "flowpot",
+  "author": ["ItsFlowwey"],
+  "main_file": "Flower Pot.lua",
+  "dependencies": [
+    "Lovely (>=0.7.1)"
+  ],
+  "website_url": "https://github.com/GauntletGames-2086/Flower-Pot"
 }

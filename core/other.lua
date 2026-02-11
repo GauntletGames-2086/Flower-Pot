@@ -81,15 +81,18 @@ function FlowerPot.config_tab()
         },
         nodes = {
             {n=G.UIT.C, config = {align = "cm", padding = 0.1}, nodes = {
-				create_toggle({
-					label = localize("b_flowpot_tooltip_settings"),
-					ref_table = FlowerPot.CONFIG,
-					ref_value = "stat_tooltips_enabled",
+				create_option_cycle({
+					label = localize("k_flowpot_tooltip_settings"),
+                    scale = 0.8,
+                    options = localize('ml_flowpot_config_display_options'),
+                    opt_callback = 'flowpot_tooltip_settings',
+                    current_option = FlowerPot.CONFIG.stat_tooltips_enabled,
+                    w = 5
 				}),
                 create_option_cycle({
-                    label = localize('b_flowpot_voucher_sticker_setting'),
+                    label = localize('k_flowpot_voucher_sticker_setting'),
                     scale = 0.8,
-                    options = localize('b_flowpot_voucher_sticker_options'),
+                    options = localize('ml_flowpot_config_display_options'),
                     opt_callback = 'flowpot_voucher_sticker_settings',
                     current_option = FlowerPot.CONFIG.voucher_sticker_enabled,
                     w = 5
@@ -102,6 +105,13 @@ end
 
 G.FUNCS.flowpot_voucher_sticker_settings = function(args)
     FlowerPot.CONFIG.voucher_sticker_enabled = args.to_key
+    if SMODS and SMODS.can_load then
+        SMODS.save_mod_config(SMODS.Mods["FlowerPot"])
+    end
+end
+
+G.FUNCS.flowpot_tooltip_settings = function(args)
+    FlowerPot.CONFIG.stat_tooltips_enabled = args.to_key
     if SMODS and SMODS.can_load then
         SMODS.save_mod_config(SMODS.Mods["FlowerPot"])
     end
@@ -187,4 +197,28 @@ if not (SMODS and SMODS.can_load) then
     function serialize_string(s)
         return string.format("%q", s)
     end
+end
+
+-- copy of SMODS.find_card(), which is more accurate than find_joker() because it searches by key
+function FlowerPot.find_card(key, count_debuffed)
+    local function get_card_areas_local(_type, _context)
+        if _type == 'jokers' then
+            local t = {G.jokers, G.consumeables, G.vouchers}
+            return t
+        end
+        return {}
+    end
+
+    local results = {}
+    if not G.jokers or not G.jokers.cards then return {} end
+    for _, area in ipairs(get_card_areas_local('jokers')) do
+        if area.cards then
+            for _, v in pairs(area.cards) do
+                if v and type(v) == 'table' and v.config.center.key == key and (count_debuffed or not v.debuff) then
+                    table.insert(results, v)
+                end
+            end
+        end
+    end
+    return results
 end
